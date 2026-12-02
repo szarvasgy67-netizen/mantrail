@@ -73,10 +73,17 @@ def init_game(num_seekers=3, theme_name="🏙️ Városi nyüzsgés (24 helyszí
     st.session_state.target_pos = random.randint(0, 23)
     st.session_state.target_history = [st.session_state.target_pos]
     st.session_state.false_trails = []
+    st.session_state.target_cards = [
+        "🃏 JOKER: Villámgyors menekülés (akár 3 lépés!)",
+        "🧪 Hamis szagminta (félrevezető nyom a régi helyeden)",
+        "💨 Szélroham (törli az összes felfedett nyomot a térképről)",
+        "🌭 Kolbász eldobása (a legközelebbi kutya kimarad 1 körből)"
+    ]
     st.session_state.revealed_clues = {}
     st.session_state.winner = None
     st.session_state.deck = DECK_TEMPLATE.copy()
     random.shuffle(st.session_state.deck)
+
 
     item_spots = random.sample(range(24), 4)
     st.session_state.items_on_map = {item_spots[i]: LOST_ITEMS[i] for i in range(4)}
