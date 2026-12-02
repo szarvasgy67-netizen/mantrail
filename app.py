@@ -1,7 +1,7 @@
 import streamlit as st
 import random
 
-st.set_page_config(page_title="Mantrail v0.3 – 24 lapos Prototípus", page_icon="🐾", layout="wide")
+st.set_page_config(page_title="Mantrail v0.4 – 8 Karakteres Prototípus", page_icon="🐾", layout="wide")
 
 THEMES = {
     "🏙️ Városi nyüzsgés (24 helyszín)": [
@@ -44,9 +44,70 @@ DOGS = {
 }
 
 TARGETS = {
-    "Feledékeny Nagypapa": "Visszaléphet oda, ahol már járt, de néha elhagy egy tárgyat.",
-    "Paranoiás Túlélő": "Körönként 1 hamis nyomot is letehet a régi helyére.",
-    "Kóborló Művész": "2 mezőt is ugorhat egyszerre, ha átvág a tömegen."
+    "👴 Feledékeny Nagypapa": {
+        "desc": "Visszaléphet korábbi mezőire, és extra tárgyakkal keveri meg a keresőket.",
+        "cards": [
+            "🃏 JOKER: Villámgyors menekülés (akár 3 lépés!)",
+            "🧭 NEHEZÍTÉS 1: Merre is indultam? (bármelyik korábbi meződre visszaugorhatsz)",
+            "👓 NEHEZÍTÉS 2: Elhagyott holmi (extra csalitárgyat tesz le a térképre)"
+        ]
+    },
+    "🕵️ Paranoiás Túlélő": {
+        "desc": "Profi nyomeltüntető: hamis nyomokkal és szélrohammal dolgozik.",
+        "cards": [
+            "🃏 JOKER: Villámgyors menekülés (akár 3 lépés!)",
+            "🧪 NEHEZÍTÉS 1: Hamis szagminta (félrevezető nyom a régi helyeden)",
+            "💨 NEHEZÍTÉS 2: Nyomtörlés (törli az összes felfedett nyomot a térképről)"
+        ]
+    },
+    "🎨 Kóborló Művész": {
+        "desc": "Gyorsan mozoghat, az erős festékszag pedig megzavarja a kutyákat.",
+        "cards": [
+            "🃏 JOKER: Villámgyors menekülés (akár 3 lépés!)",
+            "🎨 NEHEZÍTÉS 1: Terpentinszag (a legközelebbi kutya megszédül, 1 körből kimarad)",
+            "🎭 NEHEZÍTÉS 2: Kreatív átvágás (2 mezőt léphetsz egyszerre)"
+        ]
+    },
+    "🏃‍♂️ Hiperaktív Kocogó": {
+        "desc": "Gyors tempójú célpont, aki könnyen lerázza az üldözőket.",
+        "cards": [
+            "🃏 JOKER: Villámgyors menekülés (akár 3 lépés!)",
+            "⚡ NEHEZÍTÉS 1: Sprint (2 lépés, és a régi helyeden nem marad szagnyom)",
+            "👟 NEHEZÍTÉS 2: Tömegben futás (törli az eddigi szagnyomaidat)"
+        ]
+    },
+    "🧺 Kíváncsi Gombász": {
+        "desc": "Jól ismeri a rejtekhelyeket, nehéz sarokba szorítani.",
+        "cards": [
+            "🃏 JOKER: Villámgyors menekülés (akár 3 lépés!)",
+            "🌿 NEHEZÍTÉS 1: Sűrű bozótos (2 lépés fedezékben, nyom nélkül)",
+            "🍄 NEHEZÍTÉS 2: Erdei álca (törli a felfedett nyomokat)"
+        ]
+    },
+    "🧒 Csintalan Kisgyerek": {
+        "desc": "Fürge és kiszámíthatatlan, pillanatok alatt eltűnik a sarkokon.",
+        "cards": [
+            "🃏 JOKER: Villámgyors menekülés (akár 3 lépés!)",
+            "🎈 NEHEZÍTÉS 1: Lufipukkasztás (a legközelebbi kutya megijed és elugrik)",
+            "🕳️ NEHEZÍTÉS 2: Titkos egérút (azonnal átbújhatsz a térkép bármelyik sarkába)"
+        ]
+    },
+    "🥖 Falánk Pékinas": {
+        "desc": "Finom falatokkal és illatokkal téveszti meg a keresőkutyákat.",
+        "cards": [
+            "🃏 JOKER: Villámgyors menekülés (akár 3 lépés!)",
+            "🌭 NEHEZÍTÉS 1: Kolbászos kifli (a legközelebbi kutya megáll enni, 1 kör kimarad)",
+            "🥐 NEHEZÍTÉS 2: Morzsacsapda (hamis szagnyomokat szór szét)"
+        ]
+    },
+    "🎭 Álruhás Színész": {
+        "desc": "A megtévesztés mestere: tárgyakkal cserél helyet és hasonmásokat vet be.",
+        "cards": [
+            "🃏 JOKER: Villámgyors menekülés (akár 3 lépés!)",
+            "🧥 NEHEZÍTÉS 1: Gyors átöltözés (helyet cserélsz egy elhagyott tárggyal)",
+            "🕶️ NEHEZÍTÉS 2: Hasonmás (hamis szagnyomot hagy egy véletlenszerű helyszínen)"
+        ]
+    }
 }
 
 DECK_TEMPLATE = (
@@ -62,6 +123,7 @@ DECK_TEMPLATE = (
 )
 
 LOST_ITEMS = ["👓 Elhagyott szemüveg", "🧣 Kockás sál", "🧤 Fél pár kesztyű", "🦯 Sétapálca"]
+
 def init_game(num_seekers=3, theme_name="🏙️ Városi nyüzsgés (24 helyszín)"):
     st.session_state.initialized = True
     st.session_state.theme_name = theme_name
@@ -73,17 +135,11 @@ def init_game(num_seekers=3, theme_name="🏙️ Városi nyüzsgés (24 helyszí
     st.session_state.target_pos = random.randint(0, 23)
     st.session_state.target_history = [st.session_state.target_pos]
     st.session_state.false_trails = []
-    st.session_state.target_cards = [
-        "🃏 JOKER: Villámgyors menekülés (akár 3 lépés!)",
-        "🧪 Hamis szagminta (félrevezető nyom a régi helyeden)",
-        "💨 Szélroham (törli az összes felfedett nyomot a térképről)",
-        "🌭 Kolbász eldobása (a legközelebbi kutya kimarad 1 körből)"
-    ]
+    st.session_state.target_cards = TARGETS[st.session_state.target_type]["cards"].copy()
     st.session_state.revealed_clues = {}
     st.session_state.winner = None
     st.session_state.deck = DECK_TEMPLATE.copy()
     random.shuffle(st.session_state.deck)
-
 
     item_spots = random.sample(range(24), 4)
     st.session_state.items_on_map = {item_spots[i]: LOST_ITEMS[i] for i in range(4)}
@@ -113,13 +169,12 @@ def draw_card():
         st.session_state.deck = DECK_TEMPLATE.copy()
         random.shuffle(st.session_state.deck)
     return st.session_state.deck.pop()
-
-if "locations" not in st.session_state or len(st.session_state.locations) != 24:
+if "locations" not in st.session_state or len(st.session_state.locations) != 24 or "target_cards" not in st.session_state:
     init_game(3, "🏙️ Városi nyüzsgés (24 helyszín)")
 
 LOCS = st.session_state.locations
 
-st.title("🐾 MANTRAIL v0.3 – 24 lapos Nyomkövető Kártyajáték")
+st.title("🐾 MANTRAIL v0.4 – 8 Karakteres Nyomkövető Játék")
 
 with st.sidebar:
     st.header("⚙️ Játékbeállítások")
@@ -214,7 +269,6 @@ with col_map:
                     unsafe_allow_html=True
                 )
 
-
 with col_ctrl:
     st.info("📋 **Elkapás feltétele:** Legyen legalább **2 szagnyomod**, ÉS álljon egy társad szomszédos mezőn (vagy legyen **3 szagnyomod** / Border Collie-d)!")
 
@@ -225,33 +279,91 @@ with col_ctrl:
             st.rerun()
 
     elif st.session_state.phase == "TARGET_TURN":
-        st.subheader(f"🕵️ Keresett Személy köre ({st.session_state.target_type})")
-        st.caption(f"Képesség: {TARGETS[st.session_state.target_type]}")
+        t_info = TARGETS[st.session_state.target_type]
+        st.subheader(f"🕵️ Keresett Személy: {st.session_state.target_type}")
+        st.caption(f"Stílus: {t_info['desc']}")
         st.write(f"Jelenlegi helyed: **{LOCS[st.session_state.target_pos]}**")
 
-        valid_moves = ADJACENCY[st.session_state.target_pos]
-        if st.session_state.target_type == "Kóborló Művész":
-            extra = []
+        target_card = st.selectbox(
+            f"Kártyáid ({len(st.session_state.target_cards)} db maradt – 1 Joker + 2 egyedi nehezítés):",
+            ["Nem játszok ki kártyát"] + st.session_state.target_cards,
+            key="target_card_sel"
+        )
+
+        max_steps = 3 if "JOKER" in target_card else (2 if ("Sprint" in target_card or "Kreatív" in target_card or "bozótos" in target_card) else 1)
+        valid_moves = set(ADJACENCY[st.session_state.target_pos])
+        for _ in range(max_steps - 1):
+            extra = set()
             for p in valid_moves:
-                extra.extend(ADJACENCY[p])
-            valid_moves = list(set(valid_moves + extra))
+                extra.update(ADJACENCY[p])
+            valid_moves.update(extra)
 
-        move_choice = st.selectbox("Hová lépsz titokban?", valid_moves, format_func=lambda x: LOCS[x], key="target_move_sel")
+        if "Merre is indultam" in target_card:
+            valid_moves.update(st.session_state.target_history)
+        if "Titkos egérút" in target_card:
+            valid_moves.update(list((0, 7, 16, 23)))
+        if "Gyors átöltözés" in target_card and st.session_state.items_on_map:
+            valid_moves.update(st.session_state.items_on_map.keys())
 
-        leave_false = False
-        if st.session_state.target_type == "Paranoiás Túlélő":
-            leave_false = st.checkbox("Hagyj egy hamis nyomot a régi helyeden!", key="false_trail_chk")
+        valid_moves.discard(st.session_state.target_pos)
+        if not valid_moves:
+            valid_moves = set(ADJACENCY[st.session_state.target_pos])
+
+        move_choice = st.selectbox(
+            f"Hová lépsz titokban? (Max. {max_steps} lépés):",
+            sorted(list(valid_moves)),
+            format_func=lambda x: LOCS[x],
+            key="target_move_sel"
+        )
 
         if st.button("✅ Lépés rögzítése és képernyő elrejtése", key="confirm_target_btn", use_container_width=True):
-            if leave_false:
-                st.session_state.false_trails.append(st.session_state.target_pos)
+            old_pos = st.session_state.target_pos
+            skip_history = False
+
+            if target_card != "Nem játszok ki kártyát":
+                st.session_state.target_cards.remove(target_card)
+                st.session_state.log.append(f"🕵️ A Keresett Személy bevetett egy trükköt: {target_card.split(' (')[0]}!")
+
+                closest_s = min(
+                    st.session_state.seekers,
+                    key=lambda sk: abs((sk["pos"] // 8) - (old_pos // 8)) + abs((sk["pos"] % 8) - (old_pos % 8))
+                )
+
+                if "Hamis szagminta" in target_card:
+                    st.session_state.false_trails.append(old_pos)
+                elif "Nyomtörlés" in target_card or "Erdei álca" in target_card:
+                    st.session_state.revealed_clues = {}
+                elif "Elhagyott holmi" in target_card:
+                    free_spots = [i for i in range(24) if i not in st.session_state.items_on_map and i != move_choice]
+                    if free_spots:
+                        st.session_state.items_on_map[random.choice(free_spots)] = "🧢 Csalisapka"
+                elif "Terpentinszag" in target_card or "Kolbászos kifli" in target_card:
+                    if closest_s["focused"]:
+                        closest_s["focused"] = False
+                    else:
+                        closest_s["stunned"] = True
+                elif "Lufipukkasztás" in target_card:
+                    if closest_s["focused"]:
+                        closest_s["focused"] = False
+                    else:
+                        closest_s["pos"] = random.choice(ADJACENCY[closest_s["pos"]])
+                elif "Sprint" in target_card or "bozótos" in target_card:
+                    skip_history = True
+                elif "Tömegben futás" in target_card:
+                    st.session_state.target_history = [move_choice]
+                    skip_history = True
+                elif "Morzsacsapda" in target_card:
+                    st.session_state.false_trails.extend(ADJACENCY[old_pos][:2])
+                elif "Hasonmás" in target_card:
+                    st.session_state.false_trails.append(random.randint(0, 23))
+
             st.session_state.target_pos = move_choice
-            st.session_state.target_history.append(move_choice)
+            if not skip_history:
+                st.session_state.target_history.append(move_choice)
             st.session_state.log.append(f"🕵️ Kör {st.session_state.turn}: A Keresett Személy lépett.")
             st.session_state.current_seeker = 0
             st.session_state.phase = "SEEKER_TURN"
             st.rerun()
-
     elif st.session_state.phase == "SEEKER_TURN":
         s = st.session_state.seekers[st.session_state.current_seeker]
         st.subheader(f"🐕 {s['name']} köre – {s['dog']}")
@@ -261,7 +373,7 @@ with col_ctrl:
             st.success("🛡️ Fókusz aktív: védve vagy a következő akadálytól!")
 
         if s["stunned"]:
-            st.error("🌭 Kolbászillat elterelte a kutyád figyelmét! Ebből a körből kimaradsz.")
+            st.error("🌭 Kolbászillat vagy akadály elterelte a kutyád figyelmét! Ebből a körből kimaradsz.")
             if st.button("Tovább a következő játékosra", key="skip_stunned_btn", use_container_width=True):
                 s["stunned"] = False
                 st.session_state.current_seeker += 1
@@ -282,6 +394,7 @@ with col_ctrl:
 
             dest = st.selectbox("Hová lépsz a kutyával?", possible, format_func=lambda x: LOCS[x], key="seeker_dest_sel")
             card_to_play = st.selectbox("Kijátszol egy kártyát a kezedből? (3 lapod van)", ["Nem játszok ki lapot"] + s["hand"], key="seeker_card_sel")
+
             if st.button("👃 Lépés és Szimatolás!", key="sniff_action_btn", use_container_width=True):
                 s["pos"] = dest
                 st.session_state.log.append(f"🐕 {s['name']} ({s['dog']}) ide lépett: {LOCS[dest]}")
@@ -379,4 +492,3 @@ with col_ctrl:
                     else:
                         st.session_state.phase = "PASS_TO_TARGET"
                 st.rerun()
-
