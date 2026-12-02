@@ -100,10 +100,12 @@ def draw_card():
         random.shuffle(st.session_state.deck)
     return st.session_state.deck.pop()
 
-if "initialized" not in st.session_state:
+
+if "locations" not in st.session_state:
     init_game(3, "🏙️ Városi nyüzsgés")
 
 LOCS = st.session_state.locations
+
 
 st.title("🐾 MANTRAIL v0.2 – Tematikus Térképes Prototípus")
 
