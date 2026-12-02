@@ -10,16 +10,17 @@ LOCATIONS = [
 ]
 
 ADJACENCY = {
-    0:,
-    1:,
-    2:,
-    3:,
-    4:,
-    5:,
-    6:,
-    7:,
-    8: [5, 7]
+    0: list((1, 3)),
+    1: list((0, 2, 4)),
+    2: list((1, 5)),
+    3: list((0, 4, 6)),
+    4: list((1, 3, 5, 7)),
+    5: list((2, 4, 8)),
+    6: list((3, 7)),
+    7: list((4, 6, 8)),
+    8: list((5, 7))
 }
+
 
 DOGS = {
     "Véreb": "Nem téveszti meg a hamis nyom (mindig valódi nyomot talál).",
