@@ -149,7 +149,8 @@ def init_game(num_seekers=3, theme_name="🏙️ Városi nyüzsgés (24 helyszí
     dog_names = list(DOGS.keys())
     random.shuffle(dog_names)
     st.session_state.seekers = []
-    start_positions = [10, 11, 12, 13]
+    start_positions = random.sample([i for i in range(24) if i != st.session_state.target_pos], num_seekers)
+
     for i in range(num_seekers):
         dog = dog_names[i % len(dog_names)]
         st.session_state.seekers.append({
