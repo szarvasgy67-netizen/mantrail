@@ -116,9 +116,9 @@ st.title("🐾 MANTRAIL v0.3 – 24 lapos Nyomkövető Kártyajáték")
 
 with st.sidebar:
     st.header("⚙️ Játékbeállítások")
-    selected_theme = st.selectbox("Térkép téma (24 lap)", list(THEMES.keys()))
-    n_seekers = st.slider("Keresők száma", 2, 4, 3)
-    if st.button("🔄 Új parti indítása", use_container_width=True):
+    selected_theme = st.selectbox("Térkép téma (24 lap)", list(THEMES.keys()), key="theme_select")
+    n_seekers = st.slider("Keresők száma", 2, 4, 3, key="seekers_slider")
+    if st.button("🔄 Új parti indítása", key="restart_btn", use_container_width=True):
         init_game(n_seekers, selected_theme)
         st.rerun()
 
@@ -177,7 +177,75 @@ with col_map:
                     <b>{title}</b><br>{' '.join(badges)}</div>""",
                     unsafe_allow_html=True
                 )
-            if st.button("👃 Lépés és Szimatolás!", use_container_width=True):
+
+with col_ctrl:
+    st.info("📋 **Elkapás feltétele:** Legyen legalább **2 szagnyomod**, ÉS álljon egy társad szomszédos mezőn (vagy legyen **3 szagnyomod** / Border Collie-d)!")
+
+    if st.session_state.phase == "PASS_TO_TARGET":
+        st.warning("🙈 Add át a képernyőt a **Keresett Személynek**! A keresők ne nézzenek ide!")
+        if st.button("🕵️ Keresett Személy vagyok, mutasd a nézetemet", key="reveal_target_btn", use_container_width=True):
+            st.session_state.phase = "TARGET_TURN"
+            st.rerun()
+
+    elif st.session_state.phase == "TARGET_TURN":
+        st.subheader(f"🕵️ Keresett Személy köre ({st.session_state.target_type})")
+        st.caption(f"Képesség: {TARGETS[st.session_state.target_type]}")
+        st.write(f"Jelenlegi helyed: **{LOCS[st.session_state.target_pos]}**")
+
+        valid_moves = ADJACENCY[st.session_state.target_pos]
+        if st.session_state.target_type == "Kóborló Művész":
+            extra = []
+            for p in valid_moves:
+                extra.extend(ADJACENCY[p])
+            valid_moves = list(set(valid_moves + extra))
+
+        move_choice = st.selectbox("Hová lépsz titokban?", valid_moves, format_func=lambda x: LOCS[x], key="target_move_sel")
+
+        leave_false = False
+        if st.session_state.target_type == "Paranoiás Túlélő":
+            leave_false = st.checkbox("Hagyj egy hamis nyomot a régi helyeden!", key="false_trail_chk")
+
+        if st.button("✅ Lépés rögzítése és képernyő elrejtése", key="confirm_target_btn", use_container_width=True):
+            if leave_false:
+                st.session_state.false_trails.append(st.session_state.target_pos)
+            st.session_state.target_pos = move_choice
+            st.session_state.target_history.append(move_choice)
+            st.session_state.log.append(f"🕵️ Kör {st.session_state.turn}: A Keresett Személy lépett.")
+            st.session_state.current_seeker = 0
+            st.session_state.phase = "SEEKER_TURN"
+            st.rerun()
+
+    elif st.session_state.phase == "SEEKER_TURN":
+        s = st.session_state.seekers[st.session_state.current_seeker]
+        st.subheader(f"🐕 {s['name']} köre – {s['dog']}")
+        st.caption(f"Kutyaképesség: {DOGS[s['dog']]} | Nyomok: {s['clues_collected']}")
+
+        if s["focused"]:
+            st.success("🛡️ Fókusz aktív: védve vagy a következő akadálytól!")
+
+        if s["stunned"]:
+            st.error("🌭 Kolbászillat elterelte a kutyád figyelmét! Ebből a körből kimaradsz.")
+            if st.button("Tovább a következő játékosra", key="skip_stunned_btn", use_container_width=True):
+                s["stunned"] = False
+                st.session_state.current_seeker += 1
+                if st.session_state.current_seeker >= len(st.session_state.seekers):
+                    st.session_state.turn += 1
+                    if st.session_state.turn > st.session_state.max_turns:
+                        st.session_state.winner = f"A Keresett Személy ({st.session_state.target_type}) elmenekült!"
+                    else:
+                        st.session_state.phase = "PASS_TO_TARGET"
+                st.rerun()
+        else:
+            possible = ADJACENCY[s["pos"]] + [s["pos"]]
+            if s["dog"] == "Vizsla":
+                extra = []
+                for p in possible:
+                    extra.extend(ADJACENCY[p])
+                possible = list(set(possible + extra))
+
+            dest = st.selectbox("Hová lépsz a kutyával?", possible, format_func=lambda x: LOCS[x], key="seeker_dest_sel")
+            card_to_play = st.selectbox("Kijátszol egy kártyát a kezedből? (3 lapod van)", ["Nem játszok ki lapot"] + s["hand"], key="seeker_card_sel")
+            if st.button("👃 Lépés és Szimatolás!", key="sniff_action_btn", use_container_width=True):
                 s["pos"] = dest
                 st.session_state.log.append(f"🐕 {s['name']} ({s['dog']}) ide lépett: {LOCS[dest]}")
 
@@ -274,3 +342,4 @@ with col_map:
                     else:
                         st.session_state.phase = "PASS_TO_TARGET"
                 st.rerun()
+
