@@ -18,8 +18,34 @@ THEMES = {
         "🎡 Óriáskerék", "🍿 Popcorn Árus", "🎢 Hullámvasút", "🎪 Cirkuszi Sátor", "🎠 Körhinta", "👻 Szellemkastély", "🍦 Fagylaltozó", "🎯 Céllövölde",
         "🎶 Nagyszínpad", "🍔 Büfésor", "🎈 Lufis Bódé", "🚪 Főbejárat", "🚗 Dodzsem", "🔮 Jósnő Sátra", "💦 Vízi Csúszda", "🧸 Plüssbolt",
         "📸 Fotóautomata", "🎸 Utcazenész", "🏰 Ugrálóvár", "🥨 Pereces", "🚂 Kisvasút", "🎆 Tűzijáték Tér", "🪑 Pihenőpark", "🎟️ Jegypénztár"
+    ],
+    "🦁 Állatkert és Vadaspark (24 helyszín)": [
+        "🦁 Oroszlánszikla", "🐘 Elefántház", "🦒 Zsiráfkifutó", "🐧 Pingvinmedence", "🐒 Majomház", "🐊 Hüllőház", "🦓 Szavanna", "🐻 Medvebarlang",
+        "🦩 Flamingótó", "🦘 Kengurudomb", "🦭 Fókashow", "🦜 Madárröpde", "🐢 Teknőskert", "🐺 Farkaserdő", "🦙 Állatsimogató", "🦈 Akvárium",
+        "🍦 Zoofagyizó", "🚂 Kisvonat", "🗺️ Információ", "🛍️ Ajándékbolt", "🌉 Függőhíd", "⛲ Vízesés", "🪑 Piknikrét", "🚪 Főkapu"
+    ],
+    "🏖️ Tengerparti Üdülőhely (24 helyszín)": [
+        "🏖️ Homokos Part", "🌴 Pálmasétány", "⛵ Kikötőmóló", "🗼 Világítótorony", "🏄 Szörfkölcsönző", "🍹 Tengerparti Bár", "🍦 Fagylaltkocsi", "🐚 Kagylóöböl",
+        "🏨 Luxusszálloda", "🌊 Sziklás Part", "🚤 Motorcsónak", "⛱️ Napernyős Sor", "🦀 Rákászstég", "🛍️ Bazársor", "🐬 Delfinárium", "🏊 Úszómedence",
+        "🌅 Kilátóterasz", "🍔 Halsütöde", "🚲 Parti Bicikliút", "🏐 Strandröplabda", "⛺ Kemping", "🚌 Parti Megálló", "⛲ Díszkút", "🌴 Füvészkert"
+    ],
+    "✈️ Nemzetközi Repülőtér (24 helyszín)": [
+        "🛫 1-es Beszállókapu", "🛬 Érkezési Csarnok", "🧳 Poggyászszalag", "🛂 Útlevél-ellenőrzés", "🛍️ Duty Free Bolt", "☕ Reptéri Kávézó", "🗼 Irányítótorony", "🛩️ Hangár",
+        "💺 VIP Váróterem", "🍔 Gyorsétterem", "📰 Újságosstand", "🚕 Taxiállomás", "🚆 Reptéri Vasút", "🅿️ Parkolóház", "💱 Pénzváltó", "🧳 Csomagmegőrző",
+        "👮 Biztonsági Kapu", "🏢 Légitársaság Pult", "🚌 Transzferbusz", "💊 Patika", "🖼️ Kilátóterasz", "🧸 Ajándéküzlet", "🚻 Várócsarnok", "🚪 Főbejárat"
+    ],
+    "🏰 Középkori Vár és Falu (24 helyszín)": [
+        "🏰 Öregtorony", "🌉 Felvonóhíd", "⚔️ Lovagi Torna", "👑 Trónterem", "⚒️ Kovácsműhely", "🥖 Pékség", "🍺 Fogadó", "⛪ Kápolna",
+        "🐴 Istálló", "🌾 Malom", "🛡️ Fegyvertár", "📜 Könyvtárterem", "🌿 Fűszerkert", "井 Városi Kút", "🎪 Piactér", "🧱 Várfal",
+        "🌲 Várárok", "🍷 Borospince", "🧶 Szövőműhely", "🏹 Íjászpálya", "🚪 Várkapu", "🏡 Parasztház", "🪵 Favágótelep", "⛰️ Őrtorony"
+    ],
+    "❄️ Téli Síparadicsom (24 helyszín)": [
+        "🚠 Felvonó Állomás", "⛷️ Kék Sípálya", "🏂 Snowboard Park", "🏔️ Hegytető", "☕ Hütte", "⛸️ Jégpálya", "🎿 Síkölcsönző", "🌲 Havas Fenyves",
+        "🔥 Kandallós Bár", "🏨 Alpesi Hotel", "🛷 Szánkópálya", "🚑 Mentőállomás", "🌭 Forraltboros", "❄️ Jégbarlang", "📸 Panorámapont", "🚌 Síbusz Megálló",
+        "🧖 Wellness Központ", "🛍️ Sportbolt", "🌉 Hegyi Híd", "🦌 Rénszarvasfarm", "🏡 Faházfalu", "🌨️ Lavinafal", "🅿️ Völgyparkoló", "🎪 Téli Fesztivál"
     ]
 }
+
 
 def get_adjacency_24():
     adj = {}
