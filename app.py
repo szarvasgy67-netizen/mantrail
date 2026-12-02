@@ -146,13 +146,38 @@ if st.session_state.winner:
 col_map, col_ctrl = st.columns([1.8, 1])
 
 with col_map:
+    st.markdown("""
+    <style>
+    @keyframes pulseBorder {
+        0% { box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.8); border-color: #ffc107; }
+        50% { box-shadow: 0 0 12px 4px rgba(255, 193, 7, 0.9); border-color: #ffeb3b; }
+        100% { box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.8); border-color: #ffc107; }
+    }
+    .active-dog-card {
+        animation: pulseBorder 1.5s infinite;
+        border: 3px solid #ffc107 !important;
+        background-color: rgba(255, 193, 7, 0.18) !important;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
     st.subheader(f"🗺️ {st.session_state.theme_name} (3×8)")
+    dog_icons = {"Véreb": "🐕‍🦺", "Vizsla": "🐕", "Tacskó": "🌭", "Border Collie": "🐺"}
+
     for row in range(3):
         cols = st.columns(8)
         for col in range(8):
             idx = row * 8 + col
             with cols[col]:
-                here_seekers = [f"🐕{i+1}" for i, s in enumerate(st.session_state.seekers) if s["pos"] == idx]
+                here_seekers = []
+                is_active_dog_here = False
+                for i, s in enumerate(st.session_state.seekers):
+                    if s["pos"] == idx:
+                        icon = dog_icons.get(s["dog"], "🐕")
+                        here_seekers.append(f"<span style='font-size:18px;'>{icon}<b>{i+1}</b></span>")
+                        if st.session_state.phase == "SEEKER_TURN" and i == st.session_state.current_seeker:
+                            is_active_dog_here = True
+
                 clue_text = st.session_state.revealed_clues.get(idx, "")
                 item_text = st.session_state.items_on_map.get(idx, "")
                 is_target = (st.session_state.phase == "TARGET_TURN" and st.session_state.target_pos == idx)
@@ -160,23 +185,28 @@ with col_map:
                 title = LOCS[idx]
                 badges = []
                 if is_target:
-                    badges.append("🕵️TE")
+                    badges.append("<span style='font-size:17px;'>🕵️<b>TE</b></span>")
                 if here_seekers:
                     badges.append(" ".join(here_seekers))
                 if item_text:
                     badges.append(f"📦{item_text.split()[0]}")
                 if clue_text and "Friss" in clue_text:
-                    badges.append("🔍NYOM!")
+                    badges.append("🔍<b>NYOM!</b>")
                 elif clue_text:
                     badges.append("✖️")
 
+                card_class = "active-dog-card" if is_active_dog_here else ""
+                border_col = "#ff4b4b" if is_target else "#555"
+                bg_col = "rgba(255,75,75,0.18)" if is_target else "rgba(128,128,128,0.08)"
+
                 st.markdown(
-                    f"""<div style="border:1px solid {'#ff4b4b' if is_target else '#444'}; 
-                    border-radius:6px; padding:6px; margin-bottom:6px; min-height:78px; font-size:12px;
-                    background-color:{'rgba(255,75,75,0.15)' if is_target else 'rgba(128,128,128,0.08)'};">
+                    f"""<div class="{card_class}" style="border:1px solid {border_col}; 
+                    border-radius:8px; padding:6px; margin-bottom:6px; min-height:86px; font-size:12px;
+                    background-color:{bg_col};">
                     <b>{title}</b><br>{' '.join(badges)}</div>""",
                     unsafe_allow_html=True
                 )
+
 
 with col_ctrl:
     st.info("📋 **Elkapás feltétele:** Legyen legalább **2 szagnyomod**, ÉS álljon egy társad szomszédos mezőn (vagy legyen **3 szagnyomod** / Border Collie-d)!")
